@@ -106,10 +106,11 @@
       </div>`).join("");
     const items = $$(".dest", row);
     const set = i => items.forEach((el, k) => { el.classList.toggle("on", k === i); el.setAttribute("aria-expanded", String(k === i)); });
-    set(0);
+    set(-1); // awal: semua tertutup, hanya nama kota
     items.forEach((el, i) => {
-      el.addEventListener("click", e => { if (!e.target.closest("[data-go]")) set(i); });
-      el.addEventListener("keydown", e => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); set(i); } });
+      el.addEventListener("click", e => { if (!e.target.closest("[data-go]")) set(el.classList.contains("on") ? -1 : i); });
+      el.addEventListener("keydown", e => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); set(el.classList.contains("on") ? -1 : i); } });
+      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) set(i); });
       // Hover hanya di tata letak horizontal, dan hanya saat kursor benar-benar bergerak
       // (mencegah panel berkedip ketika tata letak bergeser di bawah kursor).
       if (fine) {
@@ -122,6 +123,8 @@
         el.addEventListener("pointerleave", () => clearTimeout(hv));
       }
     });
+    // Kursor keluar dari area destinasi -> semua panel menutup lagi
+    if (fine) row.addEventListener("pointerleave", () => { if (matchMedia("(min-width:651px)").matches && !row.contains(document.activeElement && document.activeElement.matches(":focus-visible") ? document.activeElement : null)) set(-1); });
     row.addEventListener("click", e => {
       const b = e.target.closest("[data-go]"); if (!b) return;
       const d = DEST[+b.dataset.go]; fillPlanner({ service: d.svc, dest: d.n });
