@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
+  <meta property="og:title" content="Dwitama Amanah Wisata">
+  <meta property="og:description" content="Tiket pesawat, hotel, Umrah &amp; Haji, dan corporate trip.">
   <meta name="description" content="Dwitama Amanah Wisata — layanan tiket pesawat, reservasi hotel, paket Umrah dan Haji, serta perjalanan korporat.">
   <title>Dwitama Amanah Wisata | Portofolio Perjalanan</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -12,9 +14,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="effects.css">
+  <link rel="stylesheet" href="v4.css">
 </head>
 <body>
   <div class="scroll-progress" id="progress" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <nav class="dots" id="dots" aria-label="Navigasi bagian"></nav>
 
   <header class="site-header">
     <a class="brand" href="#beranda" aria-label="Dwitama Amanah Wisata">
@@ -45,6 +50,7 @@
           <a class="button button-outline" href="#portofolio">Lihat Portofolio</a>
         </div>
         <div class="hero-trust"><span>✦</span> Melangkah Lebih Dekat Menuju Baitullah</div>
+        <a class="scroll-cue" href="#layanan" aria-label="Gulir ke layanan"><i></i> Gulir</a>
       </div>
       <div class="hero-art" aria-label="Ilustrasi perjalanan">
         <div class="orbit orbit-one"></div>
@@ -53,6 +59,8 @@
         <div class="art-caption">YOUR JOURNEY<br><b>STARTS HERE</b></div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>TIKET PESAWAT</span><span>RESERVASI HOTEL</span><span>UMRAH &amp; HAJI</span><span>CORPORATE TRIP</span><span>AMANAH</span><span>PROFESIONAL</span><span>BERKESAN</span><span>TIKET PESAWAT</span><span>RESERVASI HOTEL</span><span>UMRAH &amp; HAJI</span><span>CORPORATE TRIP</span><span>AMANAH</span><span>PROFESIONAL</span><span>BERKESAN</span></div></div>
 
     <section class="stats-strip">
       <div><strong>4</strong><span>Solusi Perjalanan</span></div>
@@ -67,11 +75,34 @@
         <p>Solusi perjalanan untuk kebutuhan pribadi, keluarga, maupun perusahaan.</p>
       </div>
       <div class="service-grid">
-        <article class="service-card"><div class="service-icon">&#x2708;&#xFE0E;</div><h3>Tiket Pesawat</h3><p>Pemesanan tiket penerbangan domestik dan internasional.</p><button class="service-ask" type="button" data-service="tiket">Tanya layanan ini ↗</button></article>
-        <article class="service-card"><div class="service-icon">▤</div><h3>Reservasi Hotel</h3><p>Pilihan akomodasi dalam dan luar negeri sesuai kebutuhan.</p><button class="service-ask" type="button" data-service="hotel">Tanya layanan ini ↗</button></article>
-        <article class="service-card"><div class="service-icon">☾</div><h3>Paket Umrah &amp; Haji</h3><p>Perjalanan ibadah bersama mitra dan penyelenggara terpercaya.</p><button class="service-ask" type="button" data-service="umrah">Tanya layanan ini ↗</button></article>
-        <article class="service-card"><div class="service-icon">♙</div><h3>Corporate Trip</h3><p>Perjalanan insentif, perjalanan dinas, dan kebutuhan grup.</p><button class="service-ask" type="button" data-service="corporate">Tanya layanan ini ↗</button></article>
+        <article class="service-card" data-svc="tiket"><div class="service-icon">&#x2708;&#xFE0E;</div><h3>Tiket Pesawat</h3><p>Pemesanan tiket penerbangan domestik dan internasional.</p><button class="service-ask" type="button" data-service="tiket">Tanya layanan ini ↗</button></article>
+        <article class="service-card" data-svc="hotel"><div class="service-icon">▤</div><h3>Reservasi Hotel</h3><p>Pilihan akomodasi dalam dan luar negeri sesuai kebutuhan.</p><button class="service-ask" type="button" data-service="hotel">Tanya layanan ini ↗</button></article>
+        <article class="service-card" data-svc="umrah"><div class="service-icon">☾</div><h3>Paket Umrah &amp; Haji</h3><p>Perjalanan ibadah bersama mitra dan penyelenggara terpercaya.</p><button class="service-ask" type="button" data-service="umrah">Tanya layanan ini ↗</button></article>
+        <article class="service-card" data-svc="corporate"><div class="service-icon">♙</div><h3>Corporate Trip</h3><p>Perjalanan insentif, perjalanan dinas, dan kebutuhan grup.</p><button class="service-ask" type="button" data-service="corporate">Tanya layanan ini ↗</button></article>
       </div>
+
+      <div class="svc-detail" id="svcDetail" aria-live="polite">
+        <div class="svc-detail-body">
+          <p class="eyebrow" id="sdEyebrow"></p>
+          <h3 id="sdTitle"></h3>
+          <p id="sdLead"></p>
+          <ul id="sdList"></ul>
+        </div>
+        <div class="svc-detail-side">
+          <p class="svc-tabs-label">Pilih layanan</p>
+          <div class="svc-tabs" id="svcTabs" role="tablist"></div>
+          <button class="button button-gold" id="sdCta" type="button">Konsultasikan layanan ini <span>↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dest-section" id="destinasi">
+      <div class="section-heading">
+        <p class="eyebrow">DESTINASI POPULER</p>
+        <h2>Ke mana <em>langkah Anda berikutnya?</em></h2>
+        <p>Arahkan kursor atau ketuk sebuah kota, lalu langsung rencanakan perjalanannya.</p>
+      </div>
+      <div class="dest-row" id="destRow" role="list"></div>
     </section>
 
     <section class="section portfolio-section" id="portofolio">
@@ -99,9 +130,10 @@
           <button class="filter" data-filter="Umrah & Haji">Umrah &amp; Haji <i class="count"></i></button>
           <button class="filter" data-filter="Corporate Trip">Corporate Trip <i class="count"></i></button>
         </div>
-        <label class="search"><span class="visually-hidden">Cari portofolio</span><input type="search" id="searchInput" placeholder="Cari judul atau pelanggan" autocomplete="off"></label>
+        <div class="tool-right"><label class="sort"><span class="visually-hidden">Urutkan</span><select id="sortSelect"><option value="new">Terbaru</option><option value="old">Terlama</option><option value="az">Judul A–Z</option></select></label><label class="search"><span class="visually-hidden">Cari portofolio</span><input type="search" id="searchInput" placeholder="Cari judul atau pelanggan" autocomplete="off"></label></div>
       </div>
 
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
       <div class="portfolio-grid" id="portfolioGrid" aria-live="polite"></div>
 
       <div class="empty-state" id="emptyState" hidden>
@@ -112,6 +144,19 @@
       </div>
 
       <p class="privacy-note">Pastikan Anda memiliki izin pelanggan sebelum menampilkan foto, nama, atau detail perjalanan mereka.</p>
+    </section>
+
+    <section class="section process-section" id="alur">
+      <div class="section-heading">
+        <p class="eyebrow">ALUR LAYANAN</p>
+        <h2>Empat langkah <em>menuju perjalanan Anda.</em></h2>
+        <p>Klik sebuah langkah untuk melihat penjelasannya.</p>
+      </div>
+      <div class="steps" id="steps">
+        <div class="steps-line"><i id="stepsFill"></i></div>
+        <ol class="steps-list" id="stepsList"></ol>
+        <div class="steps-panel" id="stepsPanel" aria-live="polite"><b id="spTitle"></b><p id="spText"></p></div>
+      </div>
     </section>
 
     <section class="about-section" id="tentang">
@@ -153,6 +198,7 @@
             <label>Tanggal berangkat <input id="plDate" type="date"></label>
           </div>
           <div class="chips" id="destChips" aria-label="Saran tujuan"><small>Tujuan populer:</small><button type="button" data-v="Makkah">Makkah</button><button type="button" data-v="Madinah">Madinah</button><button type="button" data-v="Jeddah">Jeddah</button><button type="button" data-v="Bali">Bali</button><button type="button" data-v="Singapura">Singapura</button><button type="button" data-v="Kuala Lumpur">Kuala Lumpur</button></div>
+          <div class="chips" id="dateChips" aria-label="Saran waktu"><small>Berangkat:</small><button type="button" data-days="7">1 minggu lagi</button><button type="button" data-days="30">1 bulan lagi</button><button type="button" data-days="90">3 bulan lagi</button></div>
           <label>Catatan (opsional) <input id="plNote" maxlength="120" placeholder="Contoh: butuh bagasi tambahan"></label>
         </form>
 
@@ -160,6 +206,7 @@
           <p class="bubble-label">Pesan yang akan terkirim</p>
           <div class="bubble" id="plPreview"></div>
           <a class="button button-gold planner-send" id="plSend" href="#" target="_blank" rel="noopener">Kirim lewat WhatsApp <span>↗</span></a>
+          <button class="button button-outline planner-copy" id="plCopy" type="button">Salin pesan</button>
           <p class="send-to" id="plSendTo"></p>
         </div>
       </div>
@@ -232,6 +279,7 @@
         <h3 id="lbTitle"></h3>
         <p id="lbClient"></p>
         <p id="lbDesc"></p>
+        <button class="button button-outline lb-ask" id="lbAsk" type="button">Tanya layanan serupa ↗</button>
         <p class="lb-count" id="lbCount"></p>
       </div>
     </div>
@@ -242,5 +290,6 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <script src="app.js"></script>
   <script src="effects.js"></script>
+  <script src="v4.js"></script>
 </body>
 </html>

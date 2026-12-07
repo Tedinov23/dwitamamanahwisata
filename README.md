@@ -1,10 +1,21 @@
-# Dwitama Amanah Wisata — Website Portofolio (v2)
+# Dwitama Amanah Wisata — Website Portofolio (v4)
 
 ## Cara menjalankan
 1. Ekstrak file ZIP.
 2. Buka `index.html` di browser, atau jalankan folder ini lewat VS Code Live Server.
 3. Klik **Kelola galeri** di footer untuk masuk mode kelola, lalu **Tambah Portofolio**.
 4. Isi judul, kategori, tanggal, deskripsi, pilih/seret foto, centang izin publikasi, lalu simpan.
+
+## Yang baru di v4
+File baru: `v4.css` dan `v4.js`. `app.js` hanya ditambah pengurutan galeri dan jumlah hasil.
+- **Detail layanan**: klik kartu layanan atau tab untuk melihat rincian; tombol langsung mengisi perencana.
+- **Destinasi populer**: panel yang melebar saat disentuh kursor atau diketuk; "Rencanakan ke ..." mengisi layanan dan tujuan di perencana.
+- **Alur layanan**: 4 langkah dengan garis progres, berganti otomatis lalu berhenti saat diklik.
+- Galeri: urutkan (terbaru/terlama/A–Z) dan penghitung hasil. Lightbox: tombol "Tanya layanan serupa".
+- Perencana: chip tanggal cepat dan tombol **Salin pesan**.
+- Tampilan: teks emas berkilau, pita layanan berjalan, titik navigasi bagian, cahaya lembut mengikuti kursor, parallax hero.
+- Teks di bagian detail layanan, destinasi, dan alur layanan bersifat umum; sesuaikan di `v4.js` (objek `SVC`, `DEST`, `STEPS`).
+- Kembali ke v3: hapus `v4.css`, `v4.js` dan dua barisnya di `index.html`.
 
 ## Yang baru di v3 (interaksi)
 File baru: `effects.css` dan `effects.js` (logika galeri di `app.js` tidak diubah; hapus kedua file + 3 baris di `index.html` untuk kembali ke v2).

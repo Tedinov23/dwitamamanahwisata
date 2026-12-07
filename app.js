@@ -162,6 +162,12 @@
       (activeFilter === "Semua" || p.category === activeFilter) &&
       (!q || [p.title, p.client, p.description, p.category].join(" ").toLowerCase().includes(q)));
 
+    const so = $("#sortSelect") ? $("#sortSelect").value : "new";
+    if (so === "old") visible.sort((a, b) => byNewest(b, a));
+    else if (so === "az") visible.sort((a, b) => a.title.localeCompare(b.title, "id"));
+    const rc = $("#resultCount");
+    if (rc) rc.textContent = projects.length ? `Menampilkan ${visible.length} dari ${projects.length} portofolio` : "";
+
     $$(".filter").forEach(btn => {
       const f = btn.dataset.filter;
       const n = f === "Semua" ? projects.length : projects.filter(p => p.category === f).length;
@@ -224,6 +230,7 @@
     render();
   });
   $("#searchInput").addEventListener("input", render);
+  $("#sortSelect") && $("#sortSelect").addEventListener("change", render);
 
   grid.addEventListener("click", async e => {
     const open = e.target.closest("[data-open]");
