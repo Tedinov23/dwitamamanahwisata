@@ -7,6 +7,8 @@
 4. Isi judul, kategori, tanggal, deskripsi, pilih/seret foto, centang izin publikasi, lalu simpan.
 
 ## Yang baru di v2
+- Logo resmi (DAW) dipasang di header, footer, bagian Tentang Kami, dan favicon (folder `assets/`).
+
 **Tampilan & interaksi**
 - Pesawat mengorbit di hero, Ka'bah dan cahaya emas mengikuti gerak kursor.
 - Menu aktif mengikuti bagian yang sedang dilihat, plus garis progres scroll.
