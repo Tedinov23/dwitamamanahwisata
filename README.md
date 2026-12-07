@@ -6,6 +6,15 @@
 3. Klik **Kelola galeri** di footer untuk masuk mode kelola, lalu **Tambah Portofolio**.
 4. Isi judul, kategori, tanggal, deskripsi, pilih/seret foto, centang izin publikasi, lalu simpan.
 
+## Yang baru di v3 (interaksi)
+File baru: `effects.css` dan `effects.js` (logika galeri di `app.js` tidak diubah; hapus kedua file + 3 baris di `index.html` untuk kembali ke v2).
+- Partikel emas di hero yang menjauh/terhubung ke kursor, kata layanan yang berganti otomatis, klik ilustrasi untuk percikan emas.
+- Elemen muncul halus saat di-scroll, angka statistik menghitung naik.
+- Kartu layanan dan portofolio miring 3D dengan cahaya mengikuti kursor; foto galeri fade-in dengan efek shimmer.
+- Tombol magnetik dengan efek ripple; header mengecil dan bersembunyi saat scroll turun; tombol ke atas dengan cincin progres.
+- Perencana: chip tujuan populer sekali klik. Lightbox: klik foto untuk zoom, gerakkan kursor untuk menggeser.
+- Semua efek mati otomatis jika perangkat memakai pengaturan "kurangi gerakan".
+
 ## Yang baru di v2
 - Logo resmi (DAW) dipasang di header, footer, bagian Tentang Kami, dan favicon (folder `assets/`).
 **Tampilan & interaksi**

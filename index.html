@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="effects.css">
 </head>
 <body>
   <div class="scroll-progress" id="progress" aria-hidden="true"></div>
@@ -32,11 +33,13 @@
 
   <main>
     <section class="hero" id="beranda">
+      <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
       <div class="hero-glow"></div>
       <div class="hero-content">
         <p class="eyebrow"><span></span> AMANAH · PROFESIONAL · BERKESAN</p>
         <h1>Perjalanan terbaik,<br><em>bersama yang terpercaya.</em></h1>
         <p class="hero-copy">Kami membantu merencanakan perjalanan Anda dengan layanan perjalanan yang praktis, nyaman, dan terpercaya.</p>
+        <p class="hero-rotator">Layanan kami: <b id="rotWord">Tiket Pesawat</b></p>
         <div class="hero-actions">
           <a class="button button-gold" href="#kontak">Konsultasi Sekarang <span>↗</span></a>
           <a class="button button-outline" href="#portofolio">Lihat Portofolio</a>
@@ -149,6 +152,7 @@
             <label>Tujuan / kota <input id="plDest" maxlength="60" placeholder="Contoh: Jeddah, Bali, Madinah"></label>
             <label>Tanggal berangkat <input id="plDate" type="date"></label>
           </div>
+          <div class="chips" id="destChips" aria-label="Saran tujuan"><small>Tujuan populer:</small><button type="button" data-v="Makkah">Makkah</button><button type="button" data-v="Madinah">Madinah</button><button type="button" data-v="Jeddah">Jeddah</button><button type="button" data-v="Bali">Bali</button><button type="button" data-v="Singapura">Singapura</button><button type="button" data-v="Kuala Lumpur">Kuala Lumpur</button></div>
           <label>Catatan (opsional) <input id="plNote" maxlength="120" placeholder="Contoh: butuh bagasi tambahan"></label>
         </form>
 
@@ -233,7 +237,10 @@
     </div>
   </dialog>
 
+  <button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas"><span>↑</span></button>
+
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script src="effects.js"></script>
 </body>
 </html>
