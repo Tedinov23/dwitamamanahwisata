@@ -1,1 +1,31 @@
-# dwitamamanahwisata
+# Dwitama Amanah Wisata — Website Portofolio (v2)
+
+## Cara menjalankan
+1. Ekstrak file ZIP.
+2. Buka `index.html` di browser, atau jalankan folder ini lewat VS Code Live Server.
+3. Klik **Kelola galeri** di footer untuk masuk mode kelola, lalu **Tambah Portofolio**.
+4. Isi judul, kategori, tanggal, deskripsi, pilih/seret foto, centang izin publikasi, lalu simpan.
+
+## Yang baru di v2
+**Tampilan & interaksi**
+- Pesawat mengorbit di hero, Ka'bah dan cahaya emas mengikuti gerak kursor.
+- Menu aktif mengikuti bagian yang sedang dilihat, plus garis progres scroll.
+- Galeri: pencarian, filter dengan jumlah item, lightbox (panah kiri/kanan, geser di HP).
+- Kartu layanan punya tombol **Tanya layanan ini** yang mengisi perencana otomatis.
+- Perencana WhatsApp: pilih layanan, tujuan, tanggal, jumlah orang, lihat pratinjau pesan, lalu kirim ke nomor yang sesuai (Tiket, Hotel, atau Hotline).
+- Tombol WhatsApp dan Instagram melayang, notifikasi dengan **Urungkan** saat menghapus.
+
+**Penyimpanan (menjawab: apakah portofolio hilang saat situs ditutup?)**
+- Menutup tab atau browser **tidak** menghapus portofolio.
+- v1 memakai `localStorage` (batas ±5 MB), sehingga 1–2 foto sudah bisa membuatnya penuh. v2 memakai **IndexedDB** (kapasitas jauh lebih besar) dan foto otomatis diperkecil (maks 1600 px) sehingga puluhan foto muat.
+- Data v1 yang sudah ada dipindahkan otomatis saat halaman dibuka.
+- Data bisa hilang jika: riwayat/data situs browser dihapus, memakai mode privat/incognito, atau berpindah browser/perangkat.
+- **Unduh cadangan** menyimpan semua portofolio ke satu file `.json`; **Pulihkan cadangan** memasukkannya kembali (juga untuk pindah perangkat). Lakukan berkala.
+
+## Batasan penting (belum siap sebagai sistem publik)
+- Data hanya ada di browser yang dipakai menambahkannya. Pengunjung lain **tidak akan melihat** portofolio tersebut.
+- "Mode kelola" hanya menyembunyikan tombol, **bukan keamanan**. Siapa pun bisa membukanya.
+- Untuk dipakai sungguhan, langkah berikutnya: backend/database (mis. Supabase atau Firebase) untuk menyimpan foto dan data secara online, login admin, serta domain + HTTPS.
+
+## Privasi
+Minta persetujuan pelanggan sebelum menampilkan foto, nama, bukti pemesanan, nomor tiket, paspor, nomor telepon, atau detail perjalanan. Jangan tampilkan dokumen identitas maupun data sensitif pelanggan. File cadangan berisi data pelanggan, jadi simpan dengan aman.
