@@ -29,6 +29,19 @@
       ["Sydney", -33.87, 151.21, "hotel"], ["Auckland", -36.85, 174.76, "hotel"]
     ]
       .map(([n, la, lo, svc]) => ({ n, la, lo, svc, v: vec(la, lo) }));
+    const featuredDestinations = new Set(["Makkah", "Madinah", "Jeddah", "Bali", "Singapura", "Kuala Lumpur"]);
+    const otherDestinations = CITIES.slice(1).filter(({ n }) => !featuredDestinations.has(n));
+    const otherDestChips = $("#otherDestChips");
+    if (otherDestChips) {
+      $("#otherDestSummary").textContent = `Lihat ${otherDestinations.length} kota lainnya`;
+      otherDestinations.forEach(({ n }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.v = n;
+        button.textContent = n;
+        otherDestChips.append(button);
+      });
+    }
     const hub = CITIES[0];
     function vec(la, lo) { const p = la * D2R, l = lo * D2R; return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)]; }
     const dots = [];

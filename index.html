@@ -104,7 +104,7 @@
       <div class="section-heading">
         <p class="eyebrow">DESTINASI POPULER</p>
         <h2>Ke mana <em>langkah Anda berikutnya?</em></h2>
-        <p>Arahkan kursor atau ketuk sebuah kota, lalu langsung rencanakan perjalanannya.</p>
+        <p>Enam kota populer ditampilkan di sini. Untuk kota lainnya, pilih langsung dari globe interaktif di beranda.</p>
       </div>
       <div class="dest-row" id="destRow" role="list"></div>
     </section>
@@ -198,10 +198,10 @@
             </label>
           </div>
           <div class="planner-row">
-            <label>Tujuan / kota <input id="plDest" maxlength="60" placeholder="Contoh: Jeddah, Bali, Madinah"></label>
+            <label>Tujuan / kota <input id="plDest" maxlength="60" placeholder="Contoh: Tokyo, Jeddah, Bali"></label>
             <label>Tanggal berangkat <input id="plDate" type="date"></label>
           </div>
-          <div class="chips" id="destChips" aria-label="Saran tujuan"><small>Tujuan populer:</small><button type="button" data-v="Makkah">Makkah</button><button type="button" data-v="Madinah">Madinah</button><button type="button" data-v="Jeddah">Jeddah</button><button type="button" data-v="Bali">Bali</button><button type="button" data-v="Singapura">Singapura</button><button type="button" data-v="Kuala Lumpur">Kuala Lumpur</button></div>
+          <div class="chips" id="destChips" aria-label="Saran tujuan"><small>Tujuan populer:</small><button type="button" data-v="Makkah">Makkah</button><button type="button" data-v="Madinah">Madinah</button><button type="button" data-v="Jeddah">Jeddah</button><button type="button" data-v="Bali">Bali</button><button type="button" data-v="Singapura">Singapura</button><button type="button" data-v="Kuala Lumpur">Kuala Lumpur</button><details class="other-destinations"><summary id="otherDestSummary">Kota lainnya</summary><div id="otherDestChips"></div></details></div>
           <div class="chips" id="dateChips" aria-label="Saran waktu"><small>Berangkat:</small><button type="button" data-days="7">1 minggu lagi</button><button type="button" data-days="30">1 bulan lagi</button><button type="button" data-days="90">3 bulan lagi</button></div>
           <label>Catatan (opsional) <input id="plNote" maxlength="120" placeholder="Contoh: butuh bagasi tambahan"></label>
         </form>

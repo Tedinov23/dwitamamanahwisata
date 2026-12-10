@@ -42,6 +42,9 @@
 .chips small{font-size:11px;color:#8f897d;margin-right:2px}
 .chips button{background:transparent;border:1px solid #4c422e;color:#d5cbb6;padding:6px 12px;font-size:12px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .chips button:hover,.chips button.on{background:var(--gold);border-color:var(--gold);color:#17120a}
+#destChips .other-destinations{flex-basis:100%}
+#destChips .other-destinations summary{display:inline-flex;padding:6px 12px;border:1px solid #4c422e;border-radius:99px;font-size:12px;cursor:pointer}
+#otherDestChips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 
 /* lightbox zoom */
 .lb-stage{overflow:hidden}
