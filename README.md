@@ -19,7 +19,7 @@ File baru: `v4.css` dan `v4.js`. `app.js` hanya ditambah pengurutan galeri dan j
 
 ## Yang baru di v6
 File baru: `v5.css` dan `v5.js`.
-- Globe 3D interaktif di hero: seret untuk memutar, klik kota (Makkah, Madinah, Jeddah, Bali, Singapura, Kuala Lumpur) lalu **Rencanakan ke ...** mengisi perencana. Garis penerbangan dari Jakarta (ubah `HUB` dan daftar `CITIES` di `v5.js` bila perlu).
+- Globe 3D interaktif di hero: bola penerbangan bergerak berurutan dari Jakarta melalui kota-kota tujuan, kembali ke Jakarta; seret untuk memutar atau klik kota lalu **Rencanakan ke ...** mengisi perencana. Ubah daftar `CITIES` di `v5.js` untuk mengatur rute.
 - Perencana bertahap 3 langkah: Layanan, Detail, Kirim.
 - Tombol tema terang/gelap di menu; pilihan tersimpan di browser.
 

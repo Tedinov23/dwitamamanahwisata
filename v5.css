@@ -1,5 +1,7 @@
 /* v5: globe 3D, perencana bertahap, tema terang/gelap */
-.globe{touch-action:pan-y;cursor:grab}.globe:active{cursor:grabbing}
+.globe{width:clamp(210px,28vw,286px);height:clamp(210px,28vw,286px);touch-action:pan-y;cursor:grab;filter:drop-shadow(0 0 34px rgba(94,177,190,.24)) drop-shadow(0 22px 34px rgba(0,0,0,.7));transform:perspective(700px) rotateY(calc(var(--px,0)*5deg)) rotateX(calc(var(--py,0)*-4deg));transition:filter .35s,transform .18s ease-out}
+.globe:hover{filter:drop-shadow(0 0 44px rgba(94,177,190,.34)) drop-shadow(0 24px 38px rgba(0,0,0,.72))}
+@media(max-width:650px){.globe{width:210px;height:210px;filter:drop-shadow(0 0 26px rgba(94,177,190,.2)) drop-shadow(0 18px 26px rgba(0,0,0,.65))}}
 .globe-tip{position:absolute;left:2%;bottom:6px;z-index:3;padding:9px 14px;gap:10px}
 .globe-tip[hidden]{display:none}
 
