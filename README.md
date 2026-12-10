@@ -29,7 +29,7 @@ File baru: `effects.css` dan `effects.js` (logika galeri di `app.js` tidak diuba
 ## Yang baru di v2
 - Logo resmi (DAW) dipasang di header, footer, bagian Tentang Kami, dan favicon (folder `assets/`).
 **Tampilan & interaksi**
-- Pesawat mengorbit di hero, Ka'bah dan cahaya emas mengikuti gerak kursor.
+- Pesawat mengorbit di hero, globe bumi dan cahaya emas mengikuti gerak kursor.
 - Menu aktif mengikuti bagian yang sedang dilihat, plus garis progres scroll.
 - Galeri: pencarian, filter dengan jumlah item, lightbox (panah kiri/kanan, geser di HP).
 - Kartu layanan punya tombol **Tanya layanan ini** yang mengisi perencana otomatis.
