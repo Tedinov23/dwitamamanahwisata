@@ -17,6 +17,12 @@ File baru: `v4.css` dan `v4.js`. `app.js` hanya ditambah pengurutan galeri dan j
 - Teks di bagian detail layanan, destinasi, dan alur layanan bersifat umum; sesuaikan di `v4.js` (objek `SVC`, `DEST`, `STEPS`).
 - Kembali ke v3: hapus `v4.css`, `v4.js` dan dua barisnya di `index.html`.
 
+## Yang baru di v6
+File baru: `v5.css` dan `v5.js`.
+- Globe 3D interaktif di hero: seret untuk memutar, klik kota (Makkah, Madinah, Jeddah, Bali, Singapura, Kuala Lumpur) lalu **Rencanakan ke ...** mengisi perencana. Garis penerbangan dari Jakarta (ubah `HUB` dan daftar `CITIES` di `v5.js` bila perlu).
+- Perencana bertahap 3 langkah: Layanan, Detail, Kirim.
+- Tombol tema terang/gelap di menu; pilihan tersimpan di browser.
+
 ## Yang baru di v3 (interaksi)
 File baru: `effects.css` dan `effects.js` (logika galeri di `app.js` tidak diubah; hapus kedua file + 3 baris di `index.html` untuk kembali ke v2).
 - Partikel emas di hero yang menjauh/terhubung ke kursor, kata layanan yang berganti otomatis, klik ilustrasi untuk percikan emas.
