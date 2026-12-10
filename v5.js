@@ -15,7 +15,7 @@
   /* 1. Globe 3D: seret untuk memutar, klik kota untuk merencanakan perjalanan */
   const cv = $("#globe"), tip = $("#globeTip");
   if (cv) {
-    const ctx = cv.getContext("2d"), HUB = "Jakarta", D2R = Math.PI / 180;
+    const ctx = cv.getContext("2d"), D2R = Math.PI / 180;
     const CITIES = [
       ["Jakarta", -6.2, 106.8, ""],
       ["Makkah", 21.42, 39.83, "umrah"], ["Madinah", 24.47, 39.61, "umrah"], ["Jeddah", 21.54, 39.17, "tiket"],
@@ -32,7 +32,7 @@
     const hub = CITIES[0];
     function vec(la, lo) { const p = la * D2R, l = lo * D2R; return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)]; }
     const dots = [];
-    for (let la = -84; la <= 84; la += 7) { const n = Math.max(1, Math.round(360 * Math.cos(la * D2R) / 7)); for (let k = 0; k < n; k++) dots.push(vec(la, k * 360 / n - 180)); }
+    for (let la = -84; la <= 84; la += 10) { const n = Math.max(1, Math.round(360 * Math.cos(la * D2R) / 10)); for (let k = 0; k < n; k++) dots.push(vec(la, k * 360 / n - 180)); }
     const landShapes = [
       [[-168, 72], [-145, 70], [-132, 60], [-124, 52], [-128, 44], [-118, 32], [-108, 23], [-98, 16], [-90, 18], [-83, 25], [-80, 31], [-73, 40], [-62, 48], [-56, 58], [-72, 66], [-100, 73], [-132, 75]],
       [[-74, 12], [-62, 10], [-50, 2], [-44, -8], [-38, -17], [-47, -28], [-54, -39], [-68, -55], [-76, -45], [-80, -28], [-78, -8]],
@@ -57,54 +57,58 @@
     };
     landShapes.forEach(shape => {
       const lons = shape.map(p => p[0]), lats = shape.map(p => p[1]);
-      for (let lat = Math.ceil(Math.min(...lats) / 2.5) * 2.5; lat <= Math.max(...lats); lat += 2.5)
-        for (let lon = Math.ceil(Math.min(...lons) / 2.5) * 2.5; lon <= Math.max(...lons); lon += 2.5)
+      for (let lat = Math.ceil(Math.min(...lats) / 4) * 4; lat <= Math.max(...lats); lat += 4)
+        for (let lon = Math.ceil(Math.min(...lons) / 4) * 4; lon <= Math.max(...lons); lon += 4)
           if (inShape(lon, lat, shape)) landDots.push(vec(lat, lon));
     });
 
-    let size = 210, yaw = -hub.lo * D2R, pitch = .35, focus = null, drag = null, running = false, t = 0;
-    const resize = () => { const dpr = Math.min(2, devicePixelRatio || 1); size = cv.clientWidth || 210; cv.width = cv.height = size * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    let size = 210, yaw = -hub.lo * D2R, pitch = .35, focus = null, drag = null, running = false, t = 0, lastFrame = 0, frameTimer = 0;
+    let cy = 1, sy = 0, cp = 1, sp = 0, sphereGradient = null;
+    const resize = () => {
+      const dpr = Math.min(1.5, devicePixelRatio || 1); size = cv.clientWidth || 210;
+      cv.width = cv.height = size * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const c = size / 2, r = size / 2 - 4;
+      sphereGradient = ctx.createRadialGradient(c - r * .32, c - r * .36, r * .08, c, c, r * 1.12);
+      sphereGradient.addColorStop(0, "#315461"); sphereGradient.addColorStop(.46, "#142b35"); sphereGradient.addColorStop(1, "#05090e");
+    };
     const rot = v => {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       const x = v[0] * cy + v[2] * sy, z = -v[0] * sy + v[2] * cy;
       return [x, v[1] * cp - z * sp, v[1] * sp + z * cp];
     };
     const R = () => size / 2 - 4, scr = r => [size / 2 + r[0] * R(), size / 2 - r[1] * R()];
-    const arcPoint = (from, to, f) => {
+    const arcVector = (from, to, f) => {
       const v = from.v.map((a, j) => a + (to.v[j] - a) * f), m = Math.hypot(...v);
-      return rot(v.map(a => a * (1 + .22 * Math.sin(Math.PI * f)) / m));
+      return v.map(a => a * (1 + .22 * Math.sin(Math.PI * f)) / m);
     };
+    const arcPoint = (from, to, f) => rot(arcVector(from, to, f));
+    const routePaths = CITIES.map((from, i) => Array.from({ length: 17 }, (_, k) => arcVector(from, CITIES[(i + 1) % CITIES.length], k / 16)));
+    const directPaths = new Map(CITIES.slice(1).map(city => [city, Array.from({ length: 25 }, (_, k) => arcVector(hub, city, k / 24))]));
 
     function draw() {
       const c = size / 2, r = R();
+      cy = Math.cos(yaw); sy = Math.sin(yaw); cp = Math.cos(pitch); sp = Math.sin(pitch);
       ctx.clearRect(0, 0, size, size);
-      const g = ctx.createRadialGradient(c - r * .32, c - r * .36, r * .08, c, c, r * 1.12);
-      g.addColorStop(0, "#315461"); g.addColorStop(.46, "#142b35"); g.addColorStop(1, "#05090e");
-      ctx.beginPath(); ctx.arc(c, c, r, 0, 6.283); ctx.fillStyle = g; ctx.fill();
-      ctx.shadowColor = "rgba(111,190,202,.3)"; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(c, c, r, 0, 6.283); ctx.fillStyle = sphereGradient; ctx.fill();
       ctx.strokeStyle = "rgba(167,213,207,.48)"; ctx.lineWidth = 1; ctx.stroke(); ctx.shadowBlur = 0;
       for (const d of dots) { const p = rot(d); if (p[2] <= 0) continue; const s = scr(p);
         ctx.fillStyle = `rgba(144,184,184,${.06 + .2 * p[2]})`; ctx.fillRect(s[0] - .55, s[1] - .55, 1.1, 1.1); }
       for (const d of landDots) { const p = rot(d); if (p[2] <= 0) continue; const s = scr(p);
         ctx.fillStyle = `rgba(215,182,108,${.28 + .58 * p[2]})`; ctx.fillRect(s[0] - .8, s[1] - .8, 1.6, 1.6); }
-      CITIES.forEach((from, i) => {
-        const to = CITIES[(i + 1) % CITIES.length];
+      routePaths.forEach(path => {
         let prev = null; ctx.lineWidth = .9;
-        for (let k = 0; k <= 24; k++) {
-          const p = arcPoint(from, to, k / 24), s = scr(p);
+        for (const vector of path) {
+          const p = rot(vector), s = scr(p);
           if (prev && p[2] > 0 && prev[2] > 0) { ctx.strokeStyle = `rgba(240,217,158,${focus ? .06 : .2})`; ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(s[0], s[1]); ctx.stroke(); }
           prev = [s[0], s[1], p[2]];
         }
       });
       if (focus) {
         let prev = null; ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,224,153,.9)";
-        ctx.shadowColor = "rgba(255,205,105,.7)"; ctx.shadowBlur = 7;
-        for (let k = 0; k <= 32; k++) {
-          const p = arcPoint(hub, focus, k / 32), s = scr(p);
+        for (const vector of directPaths.get(focus)) {
+          const p = rot(vector), s = scr(p);
           if (prev && p[2] > 0 && prev[2] > 0) { ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(s[0], s[1]); ctx.stroke(); }
           prev = [s[0], s[1], p[2]];
         }
-        ctx.shadowBlur = 0;
       }
       for (let i = 0; i < 3; i++) {
         const journey = ((t / 52000 + i / 3) % 1) * CITIES.length;
@@ -112,8 +116,7 @@
         if (p[2] > 0) {
           const s = scr(p), radius = i === 0 ? 3.1 : 2.3;
           ctx.beginPath(); ctx.arc(s[0], s[1], radius * 2.7, 0, 6.283); ctx.fillStyle = "rgba(255,211,119,.18)"; ctx.fill();
-          ctx.beginPath(); ctx.arc(s[0], s[1], radius, 0, 6.283); ctx.fillStyle = "#fff1bd";
-          ctx.shadowColor = "#ffd477"; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+          ctx.beginPath(); ctx.arc(s[0], s[1], radius, 0, 6.283); ctx.fillStyle = "#fff1bd"; ctx.fill();
         }
       }
       CITIES.forEach(city => {
@@ -121,20 +124,25 @@
         const s = scr(p), on = city === focus || city === hub, pulse = .5 + .5 * Math.sin(t / 380 + city.lo);
         city.sx = s[0]; city.sy = s[1];
         ctx.beginPath(); ctx.arc(s[0], s[1], (on ? 7 : 4) + pulse * 3, 0, 6.283); ctx.fillStyle = `rgba(240,217,158,${on ? .2 : .1})`; ctx.fill();
-        ctx.beginPath(); ctx.arc(s[0], s[1], on ? 3.5 : 2, 0, 6.283); ctx.fillStyle = on ? "#fff0c1" : "#c5a45d";
-        if (on) { ctx.shadowColor = "#f0d99e"; ctx.shadowBlur = 8; } ctx.fill(); ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(s[0], s[1], on ? 3.5 : 2, 0, 6.283); ctx.fillStyle = on ? "#fff0c1" : "#c5a45d"; ctx.fill();
         if (on) { ctx.font = "600 11px 'DM Sans',sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(5,9,14,.8)"; ctx.strokeText(city.n, s[0], s[1] - 12); ctx.fillStyle = "#fff6d8"; ctx.fillText(city.n, s[0], s[1] - 12); }
       });
     }
     const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     function loop(ts) {
       if (!running) return;
+      const frameScale = (lastFrame ? Math.min(ts - lastFrame, 100) : 1000 / 30) / (1000 / 60);
+      lastFrame = ts;
       t = ts;
       if (!drag) {
-        if (focus) { yaw += angDiff(-focus.lo * D2R, yaw) * .08; pitch += (Math.max(-.9, Math.min(.9, focus.la * D2R)) - pitch) * .08; }
-        else { yaw -= .003; pitch += (.35 - pitch) * .05; }
+        if (focus) {
+          const ease = 1 - Math.pow(.92, frameScale);
+          yaw += angDiff(-focus.lo * D2R, yaw) * ease;
+          pitch += (Math.max(-.9, Math.min(.9, focus.la * D2R)) - pitch) * ease;
+        } else { yaw -= .003 * frameScale; pitch += (.35 - pitch) * (1 - Math.pow(.95, frameScale)); }
       }
-      draw(); requestAnimationFrame(loop);
+      draw();
+      frameTimer = setTimeout(() => { if (running) requestAnimationFrame(loop); }, 1000 / 60);
     }
     const setFocus = c => {
       focus = c;
@@ -160,7 +168,11 @@
     tip && tip.addEventListener("click", e => { e.stopPropagation(); if (focus) plan(focus.svc, focus.n); });
     resize(); addEventListener("resize", () => { resize(); if (!running) draw(); });
     if (reduce) draw();
-    else new IntersectionObserver(([en]) => { const on = en.isIntersecting; if (on && !running) { running = true; requestAnimationFrame(loop); } else if (!on) running = false; }).observe(cv);
+    else new IntersectionObserver(([en]) => {
+      const on = en.isIntersecting;
+      if (on && !running) { running = true; lastFrame = 0; requestAnimationFrame(loop); }
+      else if (!on) { running = false; lastFrame = 0; clearTimeout(frameTimer); }
+    }).observe(cv);
   }
 
   /* 2. Perencana bertahap (3 langkah) */
