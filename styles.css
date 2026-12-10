@@ -32,7 +32,6 @@ body:not(.is-admin) .admin-only{display:none!important}
 
 /* hero */
 .hero{min-height:590px;padding:85px 10% 75px;position:relative;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;background:radial-gradient(ellipse at 78% 45%,#302617 0%,#17130d 30%,#090909 70%)}
-.hero:after{content:"";position:absolute;inset:18px;border:1px solid rgba(215,182,108,.13);pointer-events:none}
 .hero-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(480px circle at var(--gx,76%) var(--gy,45%),rgba(215,182,108,.16),transparent 62%)}
 .hero-content{position:relative;z-index:2;max-width:610px}
 .eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700;margin:0}
