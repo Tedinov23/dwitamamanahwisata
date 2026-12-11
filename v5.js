@@ -17,18 +17,40 @@
   if (cv) {
     const ctx = cv.getContext("2d"), D2R = Math.PI / 180;
     const CITIES = [
-      ["Jakarta", -6.2, 106.8, ""],
-      ["Makkah", 21.42, 39.83, "umrah"], ["Madinah", 24.47, 39.61, "umrah"], ["Jeddah", 21.54, 39.17, "tiket"],
-      ["Dubai", 25.2, 55.27, "hotel"], ["Kairo", 30.04, 31.24, "hotel"], ["Istanbul", 41.01, 28.98, "hotel"],
-      ["Zurich", 47.38, 8.54, "hotel"], ["Roma", 41.9, 12.5, "hotel"], ["Paris", 48.86, 2.35, "hotel"],
-      ["London", 51.51, -.13, "hotel"], ["Nairobi", -1.29, 36.82, "hotel"], ["Cape Town", -33.92, 18.42, "hotel"],
-      ["New York", 40.71, -74.01, "hotel"], ["Rio de Janeiro", -22.91, -43.17, "hotel"],
-      ["Bangkok", 13.76, 100.5, "hotel"], ["Hanoi", 21.03, 105.85, "hotel"], ["Kuala Lumpur", 3.14, 101.69, "tiket"],
-      ["Singapura", 1.35, 103.82, "tiket"], ["Manila", 14.6, 120.98, "tiket"], ["Beijing", 39.9, 116.41, "hotel"],
-      ["Seoul", 37.57, 126.98, "tiket"], ["Tokyo", 35.68, 139.69, "hotel"], ["Bali", -8.41, 115.19, "hotel"],
-      ["Sydney", -33.87, 151.21, "hotel"], ["Auckland", -36.85, 174.76, "hotel"]
+      ["Jakarta", "Indonesia", -6.2, 106.8, ""],
+      ["Makkah", "Arab Saudi", 21.42, 39.83, "umrah"], ["Madinah", "Arab Saudi", 24.47, 39.61, "umrah"], ["Jeddah", "Arab Saudi", 21.54, 39.17, "tiket"],
+      ["Dubai", "Uni Emirat Arab", 25.2, 55.27, "hotel"], ["Kairo", "Mesir", 30.04, 31.24, "hotel"], ["Istanbul", "Turki", 41.01, 28.98, "hotel"],
+      ["Zurich", "Swiss", 47.38, 8.54, "hotel"], ["Roma", "Italia", 41.9, 12.5, "hotel"], ["Paris", "Prancis", 48.86, 2.35, "hotel"],
+      ["London", "Britania Raya", 51.51, -.13, "hotel"], ["Nairobi", "Kenya", -1.29, 36.82, "hotel"], ["Cape Town", "Afrika Selatan", -33.92, 18.42, "hotel"],
+      ["New York", "Amerika Serikat", 40.71, -74.01, "hotel"], ["Rio de Janeiro", "Brasil", -22.91, -43.17, "hotel"],
+      ["Bangkok", "Thailand", 13.76, 100.5, "hotel"], ["Hanoi", "Vietnam", 21.03, 105.85, "hotel"], ["Kuala Lumpur", "Malaysia", 3.14, 101.69, "tiket"],
+      ["Singapura", "Singapura", 1.35, 103.82, "tiket"], ["Manila", "Filipina", 14.6, 120.98, "tiket"], ["Beijing", "Tiongkok", 39.9, 116.41, "hotel"],
+      ["Seoul", "Korea Selatan", 37.57, 126.98, "tiket"], ["Tokyo", "Jepang", 35.68, 139.69, "hotel"], ["Bali", "Indonesia", -8.41, 115.19, "hotel"],
+      ["Sydney", "Australia", -33.87, 151.21, "hotel"], ["Auckland", "Selandia Baru", -36.85, 174.76, "hotel"]
     ]
-      .map(([n, la, lo, svc]) => ({ n, la, lo, svc, v: vec(la, lo) }));
+      .map(([n, country, la, lo, svc]) => ({ n, country, la, lo, svc, v: vec(la, lo) }));
+    const COUNTRY_DATA = [
+      ["Afganistan",33,65],["Angola",-12.5,18.5],["Albania",41,20],["Andorra",42.5,1.5],["Uni Emirat Arab",24,54],["Argentina",-34,-64],["Armenia",40,45],["Antigua dan Barbuda",17.05,-61.8],["Australia",-27,133],["Austria",47.33333333,13.33333333],
+      ["Azerbaijan",40.5,47.5],["Burundi",-3.5,30],["Belgia",50.83333333,4],["Benin",9.5,2.25],["Burkina Faso",13,-2],["Bangladesh",24,90],["Bulgaria",43,25],["Bahrain",26,50.55],["Bahama",24.25,-76],["Bosnia dan Herzegovina",44,18],
+      ["Belarus",53,28],["Belize",17.25,-88.75],["Bolivia",-17,-65],["Brasil",-10,-55],["Barbados",13.16666666,-59.53333333],["Brunei",4.5,114.66666666],["Bhutan",27.5,90.5],["Botswana",-22,24],["Republik Afrika Tengah",7,21],["Kanada",60,-95],
+      ["Swiss",47,8],["Cile",-30,-71],["Tiongkok",35,105],["Côte d’Ivoire",8,-5],["Kamerun",6,12],["Kongo - Kinshasa",0,25],["Kongo - Brazzaville",-1,15],["Kolombia",4,-72],["Komoro",-12.16666666,44.25],["Tanjung Verde",16,-24],
+      ["Kosta Rika",10,-84],["Kuba",21.5,-80],["Siprus",35,33],["Ceko",49.75,15.5],["Jerman",51,9],["Jibuti",11.5,43],["Dominika",15.41666666,-61.33333333],["Denmark",56,10],["Republik Dominika",19,-70.66666666],["Aljazair",28,3],
+      ["Ekuador",-2,-77.5],["Mesir",27,30],["Eritrea",15,39],["Spanyol",40,-4],["Estonia",59,26],["Etiopia",8,38],["Finlandia",64,26],["Fiji",-18,175],["Prancis",46,2],["Mikronesia",6.91666666,158.25],
+      ["Gabon",-1,11.75],["Inggris Raya",54,-2],["Georgia",42,43.5],["Ghana",8,-2],["Guinea",11,-10],["Gambia",13.46666666,-16.56666666],["Guinea-Bissau",12,-15],["Guinea Ekuatorial",2,10],["Yunani",39,22],["Grenada",12.11666666,-61.66666666],
+      ["Guatemala",15.5,-90.25],["Guyana",5,-59],["Honduras",15,-86.5],["Kroasia",45.16666666,15.5],["Haiti",19,-72.41666666],["Hungaria",47,20],["Indonesia",-5,120],["India",20,77],["Irlandia",53,-8],["Iran",32,53],
+      ["Irak",33,44],["Islandia",65,-18],["Israel",31.47,35.13],["Italia",42.83333333,12.83333333],["Jamaika",18.25,-77.5],["Yordania",31,36],["Jepang",36,138],["Kazakhstan",48,68],["Kenya",1,38],["Kirgizstan",41,75],
+      ["Kamboja",13,105],["Kiribati",1.41666666,173],["Saint Kitts dan Nevis",17.33333333,-62.75],["Korea Selatan",37,127.5],["Kuwait",29.5,45.75],["Laos",18,105],["Lebanon",33.83333333,35.83333333],["Liberia",6.5,-9.5],["Libya",25,17],["Saint Lucia",13.88333333,-60.96666666],
+      ["Liechtenstein",47.26666666,9.53333333],["Sri Lanka",7,81],["Lesotho",-29.5,28.5],["Lituania",56,24],["Luksemburg",49.75,6.16666666],["Latvia",57,25],["Maroko",32,-5],["Monako",43.73333333,7.4],["Moldova",47,29],["Madagaskar",-20,47],
+      ["Maladewa",3.25,73],["Meksiko",23,-102],["Kepulauan Marshall",9,168],["Makedonia Utara",41.83333333,22],["Mali",17,-4],["Malta",35.83333333,14.58333333],["Myanmar",22,98],["Montenegro",42.5,19.3],["Mongolia",46,105],["Mozambik",-18.25,35],
+      ["Mauritania",20,-12],["Mauritius",-20.28333333,57.55],["Malawi",-13.5,34],["Malaysia",2.5,112.5],["Namibia",-22,17],["Niger",16,8],["Nigeria",10,8],["Nikaragua",13,-85],["Belanda",52.5,5.75],["Norwegia",62,10],
+      ["Nepal",28,84],["Nauru",-0.53333333,166.91666666],["Selandia Baru",-41,174],["Oman",21,57],["Pakistan",30,70],["Panama",9,-80],["Peru",-10,-76],["Filipina",13,122],["Palau",7.5,134.5],["Papua Nugini",-6,147],
+      ["Polandia",52,20],["Korea Utara",40,127],["Portugal",39.5,-8],["Paraguay",-23,-58],["Qatar",25.5,51.25],["Rumania",46,25],["Rusia",60,100],["Rwanda",-2,30],["Arab Saudi",25,45],["Sudan",15,30],
+      ["Senegal",14,-14],["Singapura",1.36666666,103.8],["Kepulauan Solomon",-8,159],["Sierra Leone",8.5,-11.5],["El Salvador",13.83333333,-88.91666666],["San Marino",43.76666666,12.41666666],["Somalia",10,49],["Serbia",44,21],["Sudan Selatan",7,30],["Sao Tome dan Principe",1,7],
+      ["Suriname",4,-56],["Slovakia",48.66666666,19.5],["Slovenia",46.11666666,14.81666666],["Swedia",62,15],["eSwatini",-26.5,31.5],["Seychelles",-4.58333333,55.66666666],["Suriah",35,38],["Chad",15,19],["Togo",8,1.16666666],["Thailand",15,100],
+      ["Tajikistan",39,71],["Turkmenistan",40,60],["Timor Leste",-8.83333333,125.91666666],["Tonga",-20,-175],["Trinidad dan Tobago",11,-61],["Tunisia",34,9],["Turki",39,35],["Tuvalu",-8,178],["Tanzania",-6,35],["Uganda",1,32],
+      ["Ukraina",49,32],["Uruguay",-33,-56],["Amerika Serikat",38,-97],["Uzbekistan",41,64],["Vatikan",41.9,12.45],["Saint Vincent dan Grenadine",13.25,-61.2],["Venezuela",8,-66],["Vietnam",16.16666666,107.83333333],["Vanuatu",-16,167],["Samoa",-13.58333333,-172.33333333],
+      ["Yaman",15,48],["Afrika Selatan",-29,24],["Zambia",-15,30],["Zimbabwe",-20,30],["Palestina",31.9,35.2]
+    ].map(([n, la, lo]) => ({ n, la, lo, v: vec(la, lo) }));
     const featuredDestinations = new Set(["Makkah", "Madinah", "Jeddah", "Bali", "Singapura", "Kuala Lumpur"]);
     const otherDestinations = CITIES.slice(1).filter(({ n }) => !featuredDestinations.has(n));
     const otherDestChips = $("#otherDestChips");
@@ -75,7 +97,7 @@
           if (inShape(lon, lat, shape)) landDots.push(vec(lat, lon));
     });
 
-    let size = 210, yaw = -hub.lo * D2R, pitch = .35, focus = null, drag = null, running = false, t = 0, lastFrame = 0, frameTimer = 0;
+    let size = 210, yaw = -hub.lo * D2R, pitch = .35, focus = null, countryFocus = null, hoverCountry = null, drag = null, running = false, t = 0, lastFrame = 0, frameTimer = 0;
     let cy = 1, sy = 0, cp = 1, sp = 0, sphereGradient = null;
     const resize = () => {
       const dpr = Math.min(1.5, devicePixelRatio || 1); size = cv.clientWidth || 210;
@@ -107,6 +129,13 @@
         ctx.fillStyle = `rgba(144,184,184,${.06 + .2 * p[2]})`; ctx.fillRect(s[0] - .55, s[1] - .55, 1.1, 1.1); }
       for (const d of landDots) { const p = rot(d); if (p[2] <= 0) continue; const s = scr(p);
         ctx.fillStyle = `rgba(215,182,108,${.28 + .58 * p[2]})`; ctx.fillRect(s[0] - .8, s[1] - .8, 1.6, 1.6); }
+      for (const country of COUNTRY_DATA) {
+        const p = rot(country.v); country.vis = p[2] > .02; if (!country.vis) continue;
+        const s = scr(p); country.sx = s[0]; country.sy = s[1];
+        const active = country === countryFocus || country === hoverCountry;
+        ctx.beginPath(); ctx.arc(s[0], s[1], active ? 2.8 : 1.25, 0, 6.283);
+        ctx.fillStyle = active ? "#fff0c1" : `rgba(255,225,164,${.18 + .28 * p[2]})`; ctx.fill();
+      }
       routePaths.forEach(path => {
         let prev = null; ctx.lineWidth = .9;
         for (const vector of path) {
@@ -138,8 +167,18 @@
         city.sx = s[0]; city.sy = s[1];
         ctx.beginPath(); ctx.arc(s[0], s[1], (on ? 7 : 4) + pulse * 3, 0, 6.283); ctx.fillStyle = `rgba(240,217,158,${on ? .2 : .1})`; ctx.fill();
         ctx.beginPath(); ctx.arc(s[0], s[1], on ? 3.5 : 2, 0, 6.283); ctx.fillStyle = on ? "#fff0c1" : "#c5a45d"; ctx.fill();
-        if (on) { ctx.font = "600 11px 'DM Sans',sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(5,9,14,.8)"; ctx.strokeText(city.n, s[0], s[1] - 12); ctx.fillStyle = "#fff6d8"; ctx.fillText(city.n, s[0], s[1] - 12); }
+        if (on) {
+          ctx.font = "600 10px 'DM Sans',sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(5,9,14,.85)";
+          ctx.strokeText(city.n, s[0], s[1] - 17); ctx.fillStyle = "#fff6d8"; ctx.fillText(city.n, s[0], s[1] - 17);
+          ctx.font = "500 9px 'DM Sans',sans-serif"; ctx.strokeText(city.country, s[0], s[1] - 5); ctx.fillStyle = "#e7d5a5"; ctx.fillText(city.country, s[0], s[1] - 5);
+        }
       });
+      const labelCountry = hoverCountry || countryFocus;
+      if (labelCountry && labelCountry.vis) {
+        ctx.font = "600 10px 'DM Sans',sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(5,9,14,.9)"; ctx.strokeText(labelCountry.n, labelCountry.sx, labelCountry.sy - 9);
+        ctx.fillStyle = "#fff6d8"; ctx.fillText(labelCountry.n, labelCountry.sx, labelCountry.sy - 9);
+      }
     }
     const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     function loop(ts) {
@@ -159,15 +198,27 @@
     }
     const setFocus = c => {
       focus = c;
-      if (tip) { tip.hidden = !c; if (c) tip.firstChild.textContent = `Rencanakan ke ${c.n} `; }
+      if (tip) { tip.hidden = !c; if (c) tip.firstChild.textContent = `Rencanakan ke ${c.n}, ${c.country} `; }
       if (reduce) { if (c) { yaw = -c.lo * D2R; pitch = Math.max(-.9, Math.min(.9, c.la * D2R)); } draw(); }
     };
     cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, mx: 0 }; });
     cv.addEventListener("pointermove", e => {
-      if (!drag) return;
+      if (!drag) {
+        const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        let nearest = null, distance = 16;
+        COUNTRY_DATA.forEach(country => {
+          if (!country.vis) return;
+          const d = Math.hypot(country.sx - x, country.sy - y);
+          if (d < distance) { distance = d; nearest = country; }
+        });
+        cv.style.cursor = nearest ? "pointer" : "grab";
+        if (nearest !== hoverCountry) { hoverCountry = nearest; if (reduce) draw(); }
+        return;
+      }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.mx += Math.abs(dx) + Math.abs(dy);
       yaw += dx * .008; pitch = Math.max(-.9, Math.min(.9, pitch + dy * .006));
       if (drag.mx > 5 && focus) setFocus(null);
+      if (drag.mx > 5) { countryFocus = null; hoverCountry = null; }
       if (reduce) draw();
     });
     cv.addEventListener("pointerup", e => {
@@ -176,8 +227,17 @@
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       let best = null, bd = 16;
       CITIES.slice(1).forEach(c => { if (!c.vis) return; const d = Math.hypot(c.sx - x, c.sy - y); if (d < bd) { bd = d; best = c; } });
-      setFocus(best);
+      if (best) { countryFocus = null; setFocus(best); return; }
+      let nearest = null, distance = 18;
+      COUNTRY_DATA.forEach(country => {
+        if (!country.vis) return;
+        const d = Math.hypot(country.sx - x, country.sy - y);
+        if (d < distance) { distance = d; nearest = country; }
+      });
+      setFocus(null); countryFocus = nearest; hoverCountry = nearest;
+      if (reduce) draw();
     });
+    cv.addEventListener("pointerleave", () => { hoverCountry = null; if (reduce) draw(); });
     tip && tip.addEventListener("click", e => { e.stopPropagation(); if (focus) plan(focus.svc, focus.n); });
     resize(); addEventListener("resize", () => { resize(); if (!running) draw(); });
     if (reduce) draw();
