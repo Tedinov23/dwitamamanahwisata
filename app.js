@@ -4,10 +4,11 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- Konfigurasi ---------- */
-  const LEGACY_KEY = "dwitama_portfolio_v1";   // versi lama (localStorage)
-  const ADMIN_KEY = "dwitama_admin_mode";
-  const DB_NAME = "dwitama_portfolio";
-  const STORE = "projects";
+  const SUPABASE_BUCKET = "dwitama-portfolio";
+  const supabaseConfig = window.DWITAMA_SUPABASE_CONFIG;
+  const supabaseClient = supabaseConfig && window.supabase
+    ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey)
+    : null;
   const CATEGORIES = ["Tiket Pesawat", "Hotel", "Umrah & Haji", "Corporate Trip"];
   const CATEGORY_LABELS = { "Umrah & Haji": "Akomodasi Haji dan Umroh" };
   const CONTACTS = {
@@ -45,60 +46,73 @@
     const timer = setTimeout(close, duration);
   }
 
-  /* ---------- Penyimpanan: IndexedDB (cadangan memori bila tidak tersedia) ---------- */
-  let memoryMode = false;
-  const mem = new Map();
-  let dbPromise;
-
-  function openDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      if (!("indexedDB" in window)) return reject(new Error("IndexedDB tidak tersedia"));
-      let req;
-      try { req = indexedDB.open(DB_NAME, 1); } catch (e) { return reject(e); }
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" });
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-      req.onblocked = () => reject(new Error("Database terblokir"));
-    });
-    return dbPromise;
-  }
-
+  /* ---------- Penyimpanan online: Supabase Database + Storage ---------- */
+  const requireSupabase = () => {
+    if (!supabaseClient) throw new Error("Konfigurasi Supabase belum tersedia");
+    return supabaseClient;
+  };
   const storage = {
     async all() {
-      if (memoryMode) return [...mem.values()];
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const r = db.transaction(STORE).objectStore(STORE).getAll();
-        r.onsuccess = () => res(r.result);
-        r.onerror = () => rej(r.error);
+      const client = requireSupabase();
+      const { data, error } = await client.from("portfolio_projects").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data.map(row => {
+        const { data: image } = client.storage.from(SUPABASE_BUCKET).getPublicUrl(row.photo_path);
+        return {
+          id: row.id, title: row.title, category: row.category, date: row.date || "",
+          client: row.client, description: row.description, photo: null,
+          photoPath: row.photo_path, photoUrl: image.publicUrl,
+          createdAt: Date.parse(row.created_at) || Date.now()
+        };
       });
     },
     async put(rec) {
-      if (memoryMode) { mem.set(rec.id, rec); return; }
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const t = db.transaction(STORE, "readwrite");
-        t.objectStore(STORE).put(rec);
-        t.oncomplete = () => res();
-        t.onerror = () => rej(t.error);
-        t.onabort = () => rej(t.error || new Error("Transaksi dibatalkan"));
-      });
+      const client = requireSupabase();
+      let photoPath = rec.photoPath, uploaded = false;
+      if (rec.photo instanceof Blob) {
+        photoPath = photoPath || `${uid()}.jpg`;
+        const { error } = await client.storage.from(SUPABASE_BUCKET).upload(photoPath, rec.photo, {
+          contentType: "image/jpeg", upsert: true, cacheControl: "3600"
+        });
+        if (error) throw error;
+        uploaded = true;
+      }
+      if (!photoPath) throw new Error("Foto portofolio tidak tersedia");
+      const row = {
+        id: rec.id, title: rec.title, category: rec.category, date: rec.date || null,
+        client: rec.client || "", description: rec.description || "",
+        photo_path: photoPath,
+        created_at: new Date(Number(rec.createdAt) || Date.parse(rec.createdAt) || Date.now()).toISOString(),
+        published: true
+      };
+      const { error } = await client.from("portfolio_projects").upsert(row);
+      if (error) {
+        if (uploaded) {
+          const cleanup = await client.storage.from(SUPABASE_BUCKET).remove([photoPath]);
+          if (cleanup.error) console.error("Gagal membersihkan foto setelah penyimpanan portofolio gagal.", cleanup.error);
+        }
+        throw error;
+      }
+      const { data: image } = client.storage.from(SUPABASE_BUCKET).getPublicUrl(photoPath);
+      return { ...rec, photoPath, photoUrl: image.publicUrl };
     },
     async remove(id) {
-      if (memoryMode) { mem.delete(id); return; }
-      const db = await openDB();
-      return new Promise((res, rej) => {
-        const t = db.transaction(STORE, "readwrite");
-        t.objectStore(STORE).delete(id);
-        t.oncomplete = () => res();
-        t.onerror = () => rej(t.error);
-        t.onabort = () => rej(t.error || new Error("Transaksi dibatalkan"));
-      });
+      const { data, error } = await requireSupabase()
+        .from("portfolio_projects").delete().eq("id", id).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Portofolio tidak ditemukan atau akses admin tidak tersedia");
+    },
+    async removePhoto(path) {
+      if (!path) return;
+      const { error } = await requireSupabase().storage.from(SUPABASE_BUCKET).remove([path]);
+      if (error) throw error;
+    },
+    async downloadPhoto(path) {
+      const { data, error } = await requireSupabase().storage.from(SUPABASE_BUCKET).download(path);
+      if (error) throw error;
+      return data;
     }
   };
-
-  const isQuota = e => e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || ""));
 
   function dataURLToBlob(url) {
     const [head, body] = url.split(",");
@@ -115,44 +129,17 @@
     r.readAsDataURL(blob);
   });
 
-  // Pindahkan data versi lama (localStorage, 5 MB) ke IndexedDB tanpa kehilangan apa pun.
-  async function migrateLegacy() {
-    let raw;
-    try { raw = localStorage.getItem(LEGACY_KEY); } catch { return 0; }
-    if (!raw) return 0;
-    let list;
-    try { list = JSON.parse(raw); } catch { return 0; }
-    if (!Array.isArray(list) || !list.length) return 0;
-    let moved = 0;
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i];
-      if (!p || typeof p.photo !== "string" || !p.photo.startsWith("data:image/")) continue;
-      try {
-        await storage.put({
-          id: String(p.id || uid()),
-          title: String(p.title || "Tanpa judul").slice(0, 70),
-          category: CATEGORIES.includes(p.category) ? p.category : CATEGORIES[0],
-          date: p.date || "", client: String(p.client || "").slice(0, 50),
-          description: String(p.description || "").slice(0, 220),
-          photo: dataURLToBlob(p.photo),
-          createdAt: p.createdAt || Date.now() - i
-        });
-        moved++;
-      } catch { /* lewati item rusak */ }
-    }
-    if (moved === list.length) { try { localStorage.removeItem(LEGACY_KEY); } catch {} }
-    return moved;
-  }
-
   /* ---------- State & elemen ---------- */
   const grid = $("#portfolioGrid"), emptyState = $("#emptyState");
-  const adminDlg = $("#adminModal"), form = $("#portfolioForm"), errorBox = $("#formError");
+  const adminDlg = $("#adminModal"), loginDlg = $("#adminLogin");
+  const form = $("#portfolioForm"), errorBox = $("#formError");
   const lightbox = $("#lightbox");
+  let adminSession = null, galleryLoadError = "";
   let projects = [];
   let visible = [];
   let activeFilter = "Semua";
 
-  const hydrate = rec => ({ ...rec, url: URL.createObjectURL(rec.photo) });
+  const hydrate = rec => ({ ...rec, url: rec.photoUrl || (rec.photo instanceof Blob ? URL.createObjectURL(rec.photo) : "") });
   const toRecord = p => { const { url, ...rec } = p; return rec; };
   const byNewest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
 
@@ -179,9 +166,9 @@
     emptyState.hidden = visible.length > 0;
     if (!visible.length) {
       const hasAny = projects.length > 0;
-      $("h3", emptyState).textContent = hasAny ? "Tidak ada yang cocok" : "Portofolio segera hadir";
-      $("p", emptyState).textContent = hasAny ? "Coba kategori lain atau ubah kata pencarian." : "Dokumentasi pesanan yang sudah selesai akan ditampilkan di bagian ini.";
-      $("#emptyAdd").hidden = hasAny;
+      $("h3", emptyState).textContent = galleryLoadError ? "Galeri belum dapat dimuat" : hasAny ? "Tidak ada yang cocok" : "Portofolio segera hadir";
+      $("p", emptyState).textContent = galleryLoadError || (hasAny ? "Coba kategori lain atau ubah kata pencarian." : "Dokumentasi pesanan yang sudah selesai akan ditampilkan di bagian ini.");
+      $("#emptyAdd").hidden = hasAny || Boolean(galleryLoadError);
       return;
     }
     visible.forEach((p, i) => {
@@ -207,19 +194,8 @@
   /* ---------- Status penyimpanan ---------- */
   async function updateStatus() {
     const el = $("#storageStatus");
-    if (memoryMode) {
-      el.className = "storage-status admin-only warn";
-      el.textContent = "Penyimpanan browser tidak tersedia (mungkin mode privat). Portofolio akan hilang saat tab ditutup — unduh cadangan.";
-      return;
-    }
-    let usage = "", persisted = false;
-    try { const e = await navigator.storage?.estimate?.(); if (e?.usage != null) usage = " · " + fmtBytes(e.usage) + " terpakai"; } catch {}
-    try { persisted = !!(await navigator.storage?.persisted?.()); } catch {}
-    el.className = "storage-status admin-only ok";
-    el.textContent = `Tersimpan permanen di browser ini · ${projects.length} portofolio${usage}${persisted ? " · dilindungi dari pembersihan otomatis" : ""}`;
-  }
-  async function requestPersistence() {
-    try { if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {}
+    el.className = `storage-status admin-only ${galleryLoadError ? "warn" : "ok"}`;
+    el.textContent = galleryLoadError || `Terhubung ke galeri online · ${projects.length} portofolio`;
   }
 
   /* ---------- Filter, cari, hapus ---------- */
@@ -246,10 +222,16 @@
     toast("Portofolio dihapus", {
       actionLabel: "Urungkan", duration: 6000,
       onAction: async () => {
-        try { await storage.put(toRecord(p)); projects.push(p); projects.sort(byNewest); render(); updateStatus(); toast("Portofolio dikembalikan"); }
+        try {
+          const restored = await storage.put(toRecord(p));
+          projects.push(hydrate(restored)); projects.sort(byNewest); render(); updateStatus(); toast("Portofolio dikembalikan");
+        }
         catch { toast("Gagal mengembalikan."); }
       },
-      onExpire: () => URL.revokeObjectURL(p.url)
+      onExpire: async () => {
+        try { await storage.removePhoto(p.photoPath); }
+        catch { toast("Portofolio sudah dihapus, tetapi foto belum berhasil dibersihkan."); }
+      }
     });
   });
 
@@ -378,17 +360,16 @@
     };
     $("#submitBtn").disabled = true;
     try {
-      await storage.put(rec);
-      projects.unshift(hydrate(rec));
+      const saved = await storage.put(rec);
+      projects.unshift(hydrate(saved));
       activeFilter = "Semua"; $("#searchInput").value = "";
       $$(".filter").forEach(el => el.classList.toggle("active", el.dataset.filter === "Semua"));
-      render(); closeAdd(); updateStatus(); requestPersistence().then(updateStatus);
-      toast(memoryMode ? "Tersimpan sementara — akan hilang saat tab ditutup" : "Portofolio tersimpan di perangkat ini", { duration: memoryMode ? 6000 : 3500 });
+      render(); closeAdd(); updateStatus();
+      toast("Portofolio tersimpan online", { duration: 3500 });
       $("#portfolioGrid").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
-      errorBox.textContent = isQuota(err)
-        ? "Penyimpanan perangkat penuh. Hapus beberapa portofolio atau kosongkan ruang penyimpanan."
-        : "Gagal menyimpan. Coba lagi.";
+      console.error("Gagal menyimpan portofolio ke Supabase.", err);
+      errorBox.textContent = "Gagal menyimpan ke galeri online. Periksa koneksi dan akses admin, lalu coba lagi.";
     } finally { $("#submitBtn").disabled = false; }
   });
 
@@ -397,7 +378,10 @@
     if (!projects.length) return toast("Belum ada portofolio untuk dicadangkan.");
     try {
       const items = [];
-      for (const p of projects) items.push({ ...toRecord(p), photo: await blobToDataURL(p.photo) });
+      for (const p of projects) {
+        const photo = p.photo instanceof Blob ? p.photo : await storage.downloadPhoto(p.photoPath);
+        items.push({ ...toRecord(p), photo: await blobToDataURL(photo) });
+      }
       const blob = new Blob([JSON.stringify({ app: "dwitama-portfolio", version: 2, exportedAt: new Date().toISOString(), projects: items })], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -428,12 +412,14 @@
           description: String(it.description || "").slice(0, 220),
           photo: dataURLToBlob(it.photo), createdAt: Number(it.createdAt) || Date.now()
         };
-        await storage.put(rec); projects.push(hydrate(rec)); have.add(rec.id); added++;
+        const saved = await storage.put(rec);
+        projects.push(hydrate(saved)); have.add(rec.id); added++;
       }
       projects.sort(byNewest); render(); updateStatus();
       toast(`${added} portofolio dipulihkan${skipped ? `, ${skipped} dilewati` : ""}.`);
     } catch (err) {
-      toast(isQuota(err) ? "Penyimpanan perangkat penuh." : "File cadangan tidak valid.");
+      console.error("Gagal mengimpor cadangan portofolio.", err);
+      toast("Gagal memulihkan cadangan. Periksa format file, koneksi, dan akses admin.");
     }
   });
 
@@ -441,10 +427,85 @@
   function setAdmin(on) {
     document.body.classList.toggle("is-admin", on);
     $("#adminToggle").textContent = on ? "Keluar mode kelola" : "Kelola galeri";
-    try { localStorage.setItem(ADMIN_KEY, on ? "1" : "0"); } catch {}
     if (on) updateStatus();
   }
-  $("#adminToggle").addEventListener("click", () => setAdmin(!document.body.classList.contains("is-admin")));
+  const loginError = $("#adminLoginError"), loginForm = $("#adminLoginForm");
+  async function refreshProjects(notify = false) {
+    galleryLoadError = "";
+    try {
+      projects = (await storage.all()).map(hydrate).sort(byNewest);
+    } catch (err) {
+      console.error("Gagal memuat galeri Supabase.", err);
+      projects = [];
+      galleryLoadError = "Galeri online gagal dimuat. Muat ulang halaman atau coba lagi nanti.";
+      if (notify) toast("Galeri online gagal dimuat. Periksa koneksi dan pengaturan Supabase.");
+    }
+    render(); updateStatus();
+  }
+  async function syncAdminSession(session) {
+    if (session) {
+      try {
+        const { data, error } = await requireSupabase().rpc("is_portfolio_admin");
+        if (error) throw error;
+        if (data !== true) {
+          loginError.textContent = "Akun ini belum diberi akses admin. Hubungi pengelola situs.";
+          if (!loginDlg.open) openDlg(loginDlg);
+          const { error: signOutError } = await supabaseClient.auth.signOut();
+          if (signOutError) console.error("Gagal membersihkan sesi admin yang tidak diizinkan.", signOutError);
+          adminSession = null; setAdmin(false);
+          await refreshProjects();
+          return;
+        }
+      } catch (err) {
+        console.error("Gagal memeriksa hak akses admin Supabase.", err);
+        loginError.textContent = "Hak akses admin belum siap. Periksa konfigurasi Supabase.";
+        if (!loginDlg.open) openDlg(loginDlg);
+        try {
+          const { error: signOutError } = await supabaseClient.auth.signOut();
+          if (signOutError) throw signOutError;
+        }
+        catch (signOutError) { console.error("Gagal membersihkan sesi yang tidak terverifikasi.", signOutError); }
+        adminSession = null; setAdmin(false);
+        await refreshProjects();
+        return;
+      }
+    }
+    adminSession = session;
+    setAdmin(Boolean(session));
+    if (session && loginDlg.open) loginDlg.close();
+    await refreshProjects(Boolean(session));
+  }
+  $("#closeAdminLogin").addEventListener("click", () => loginDlg.close());
+  loginDlg.addEventListener("close", () => { loginForm.reset(); loginError.textContent = ""; });
+  loginForm.addEventListener("submit", async e => {
+    e.preventDefault(); loginError.textContent = "";
+    $("#adminLoginSubmit").disabled = true;
+    try {
+      const { error } = await requireSupabase().auth.signInWithPassword({
+        email: $("#adminEmail").value.trim(), password: $("#adminPassword").value
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error("Login admin Supabase gagal.", err);
+      loginError.textContent = "Tidak bisa masuk. Periksa email, kata sandi, dan koneksi.";
+    } finally { $("#adminLoginSubmit").disabled = false; }
+  });
+  $("#adminToggle").addEventListener("click", async () => {
+    if (!supabaseClient) return toast("Konfigurasi Supabase belum tersedia.");
+    if (adminSession) {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      } catch (err) {
+        console.error("Gagal keluar dari sesi admin.", err);
+        toast("Gagal keluar. Coba lagi.");
+      }
+      return;
+    }
+    loginError.textContent = "";
+    openDlg(loginDlg);
+    setTimeout(() => $("#adminEmail").focus(), 30);
+  });
 
   /* ---------- Perencana WhatsApp ---------- */
   const pl = { service: $("#plService"), pax: $("#plPax"), dest: $("#plDest"), date: $("#plDate"), note: $("#plNote") };
@@ -518,17 +579,24 @@
   /* ---------- Mulai ---------- */
   (async function init() {
     updatePlanner();
-    try { await openDB(); } catch { memoryMode = true; }
-    let migrated = 0;
-    if (!memoryMode) { try { migrated = await migrateLegacy(); } catch {} }
+    if (!supabaseClient) {
+      galleryLoadError = "Konfigurasi Supabase belum tersedia.";
+      setAdmin(false); render(); updateStatus();
+      return;
+    }
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        setTimeout(() => { void syncAdminSession(session); }, 0);
+      }
+    });
     try {
-      projects = (await storage.all()).filter(r => r && r.photo instanceof Blob).map(hydrate).sort(byNewest);
-    } catch { memoryMode = true; projects = []; }
-    let admin = false;
-    try { admin = localStorage.getItem(ADMIN_KEY) === "1"; } catch {}
-    setAdmin(admin);
-    render(); updateStatus();
-    if (migrated) toast(`${migrated} portofolio lama dipindahkan ke penyimpanan baru.`, { duration: 5000 });
-    if (!memoryMode && projects.length) requestPersistence().then(updateStatus);
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      await syncAdminSession(data.session);
+    } catch (err) {
+      console.error("Gagal memulai koneksi Supabase.", err);
+      galleryLoadError = "Koneksi ke galeri online gagal. Periksa konfigurasi dan koneksi internet.";
+      setAdmin(false); render(); updateStatus();
+    }
   })();
 })();

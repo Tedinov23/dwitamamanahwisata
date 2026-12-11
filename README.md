@@ -1,9 +1,9 @@
 # Dwitama Amanah Wisata — Website Portofolio (v5)
 
 ## Cara menjalankan
-1. Ekstrak file ZIP.
-2. Buka `index.html` di browser, atau jalankan folder ini lewat VS Code Live Server.
-3. Klik **Kelola galeri** di footer untuk masuk mode kelola, lalu **Tambah Portofolio**.
+1. Pastikan konfigurasi dan database Supabase mengikuti bagian **Galeri online** di bawah.
+2. Jalankan situs melalui VS Code Live Server atau hosting HTTPS; jangan membuka `index.html` sebagai `file://`.
+3. Login melalui **Kelola galeri** di footer, lalu pilih **Tambah Portofolio**.
 4. Isi judul, kategori, tanggal, deskripsi, pilih/seret foto, centang izin publikasi, lalu simpan.
 
 ## Yang baru di v5
@@ -43,17 +43,33 @@ File baru: `effects.css` dan `effects.js` (logika galeri di `app.js` tidak diuba
 - Perencana WhatsApp: pilih layanan, tujuan, tanggal, jumlah orang, lihat pratinjau pesan, lalu kirim ke nomor yang sesuai (Tiket, Hotel, atau Hotline).
 - Tombol WhatsApp dan Instagram melayang, notifikasi dengan **Urungkan** saat menghapus.
 
-**Penyimpanan (menjawab: apakah portofolio hilang saat situs ditutup?)**
+**Penyimpanan lokal pada versi sebelum Supabase (informasi migrasi)**
 - Menutup tab atau browser **tidak** menghapus portofolio.
 - v1 memakai `localStorage` (batas ±5 MB), sehingga 1–2 foto sudah bisa membuatnya penuh. v2 memakai **IndexedDB** (kapasitas jauh lebih besar) dan foto otomatis diperkecil (maks 1600 px) sehingga puluhan foto muat.
 - Data v1 yang sudah ada dipindahkan otomatis saat halaman dibuka.
 - Data bisa hilang jika: riwayat/data situs browser dihapus, memakai mode privat/incognito, atau berpindah browser/perangkat.
-- **Unduh cadangan** menyimpan semua portofolio ke satu file `.json`; **Pulihkan cadangan** memasukkannya kembali (juga untuk pindah perangkat). Lakukan berkala.
+- Jika masih memakai versi lama, **Unduh cadangan** menyimpan portofolio ke file `.json`. Impor file itu setelah versi Supabase online siap.
 
-## Batasan penting (belum siap sebagai sistem publik)
-- Data hanya ada di browser yang dipakai menambahkannya. Pengunjung lain **tidak akan melihat** portofolio tersebut.
-- "Mode kelola" hanya menyembunyikan tombol, **bukan keamanan**. Siapa pun bisa membukanya.
-- Untuk dipakai sungguhan, langkah berikutnya: backend/database (mis. Supabase atau Firebase) untuk menyimpan foto dan data secara online, login admin, serta domain + HTTPS.
+## Galeri online (Supabase)
+Galeri menggunakan Supabase Database untuk informasi portofolio, Supabase Storage untuk foto, dan Supabase Auth untuk login admin.
+
+### Setup pertama kali
+1. Pastikan `supabase-config.js` berisi Project URL dan **publishable key** proyek Supabase. Kunci ini memang digunakan frontend; jangan pernah menaruh `service_role` key atau password database di file situs.
+2. Buka **SQL Editor** di Supabase, salin seluruh isi `supabase-schema.sql`, lalu jalankan.
+3. Di **Authentication → Users**, buat akun admin dengan email dan password kuat. Pendaftaran publik tidak diperlukan.
+4. Salin UUID akun admin tersebut, lalu jalankan di SQL Editor:
+   ```sql
+   insert into public.portfolio_admins (user_id)
+   values ('UUID-AKUN-ADMIN');
+   ```
+5. Matikan pendaftaran pengguna publik di pengaturan **Authentication**. Akses tulis tetap dibatasi oleh Row Level Security dan daftar `portfolio_admins`.
+6. Jalankan situs melalui HTTPS atau server lokal seperti VS Code Live Server. Jangan membuka `index.html` sebagai `file://`.
+7. Tekan **Kelola galeri** untuk masuk dengan akun admin. Pengunjung umum hanya dapat membaca portofolio yang dipublikasikan.
+
+### Memindahkan portofolio lama
+Sebelum mengganti versi situs lama, masuk ke mode kelola di browser yang menyimpan galeri, lalu pilih **Unduh cadangan**. Setelah Supabase siap dan versi baru dibuka lewat HTTPS, login sebagai admin dan pilih **Pulihkan cadangan**. Simpan file cadangan di tempat aman dan hapus setelah tidak dibutuhkan.
+
+Bucket foto bersifat publik agar foto portofolio dapat dilihat pengunjung, tetapi unggah dan hapus hanya diizinkan untuk admin. Unggah hanya foto yang sudah mendapat persetujuan pelanggan; jangan unggah paspor, tiket, nomor telepon, atau informasi sensitif lainnya.
 
 ## Privasi
 Minta persetujuan pelanggan sebelum menampilkan foto, nama, bukti pemesanan, nomor tiket, paspor, nomor telepon, atau detail perjalanan. Jangan tampilkan dokumen identitas maupun data sensitif pelanggan. File cadangan berisi data pelanggan, jadi simpan dengan aman.
