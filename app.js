@@ -476,7 +476,11 @@
     await refreshProjects(Boolean(session));
   }
   $("#closeAdminLogin").addEventListener("click", () => loginDlg.close());
-  loginDlg.addEventListener("close", () => { loginForm.reset(); loginError.textContent = ""; });
+  loginDlg.addEventListener("close", () => {
+    syncLock();
+    loginForm.reset();
+    loginError.textContent = "";
+  });
   loginForm.addEventListener("submit", async e => {
     e.preventDefault(); loginError.textContent = "";
     $("#adminLoginSubmit").disabled = true;
