@@ -9,6 +9,7 @@
   const DB_NAME = "dwitama_portfolio";
   const STORE = "projects";
   const CATEGORIES = ["Tiket Pesawat", "Hotel", "Umrah & Haji", "Corporate Trip"];
+  const CATEGORY_LABELS = { "Umrah & Haji": "Akomodasi Haji dan Umroh" };
   const CONTACTS = {
     hotline: { num: "6285716733109", show: "0857 1673 3109", label: "Hotline" },
     tiket:   { num: "6282361207102", show: "0823 6120 7102", label: "Tiket" },
@@ -17,7 +18,7 @@
   const SERVICES = {
     tiket:     { name: "Tiket Pesawat",      line: "tiket" },
     hotel:     { name: "Reservasi Hotel",    line: "hotel" },
-    umrah:     { name: "Paket Umrah & Haji", line: "hotline" },
+    umrah:     { name: "Akomodasi Haji dan Umroh", line: "hotline" },
     corporate: { name: "Corporate Trip",     line: "hotline" }
   };
 
@@ -189,7 +190,7 @@
       card.innerHTML = `
         <button class="card-media" type="button" data-open="${i}" aria-label="Lihat ${esc(p.title)}">
           <img src="${p.url}" alt="${esc(p.title)}" loading="lazy">
-          <span class="card-chip">${esc(p.category)}</span>
+          <span class="card-chip">${esc(CATEGORY_LABELS[p.category] || p.category)}</span>
           <span class="card-open">Lihat foto</span>
         </button>
         <div class="portfolio-info">
@@ -266,7 +267,7 @@
     const p = visible[lbIndex];
     if (!p) return lightbox.close();
     $("#lbImg").src = p.url; $("#lbImg").alt = p.title;
-    $("#lbCat").textContent = p.category;
+    $("#lbCat").textContent = CATEGORY_LABELS[p.category] || p.category;
     $("#lbDate").textContent = fmtDate(p.date);
     $("#lbTitle").textContent = p.title;
     $("#lbClient").textContent = p.client ? "Pelanggan: " + p.client : "";

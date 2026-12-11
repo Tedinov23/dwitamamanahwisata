@@ -46,7 +46,7 @@
   /* 2. Kata layanan berganti di hero */
   const rot = $("#rotWord");
   if (rot && !reduce) {
-    const words = ["Tiket Pesawat", "Reservasi Hotel", "Paket Umrah & Haji", "Corporate Trip"]; let i = 0;
+    const words = ["Tiket Pesawat", "Reservasi Hotel", "Akomodasi Haji dan Umroh", "Corporate Trip"]; let i = 0;
     setInterval(() => { rot.classList.add("out"); setTimeout(() => { i = (i + 1) % words.length; rot.textContent = words[i]; rot.classList.remove("out"); }, 300); }, 2600);
   }
 

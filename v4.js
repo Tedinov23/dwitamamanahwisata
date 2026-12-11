@@ -54,7 +54,7 @@
   const SVC = {
     tiket: { name: "Tiket Pesawat", lead: "Pemesanan tiket penerbangan domestik dan internasional.", items: ["Perjalanan domestik maupun internasional", "Untuk pribadi, keluarga, atau rombongan", "Bisa berkonsultasi soal jadwal dan rute sebelum memesan", "Dilayani lewat WhatsApp Tiket"] },
     hotel: { name: "Reservasi Hotel", lead: "Pilihan akomodasi dalam dan luar negeri sesuai kebutuhan.", items: ["Akomodasi di dalam dan luar negeri", "Disesuaikan dengan kebutuhan dan rencana perjalanan", "Kebutuhan lokasi bisa dikonsultasikan lebih dulu", "Dilayani lewat WhatsApp Hotel"] },
-    umrah: { name: "Paket Umrah & Haji", lead: "Perjalanan ibadah bersama mitra dan penyelenggara terpercaya.", items: ["Bekerja sama dengan mitra dan penyelenggara terpercaya", "Konsultasi kebutuhan jamaah dan keluarga", "Tanyakan jadwal dan pilihan paket yang tersedia", "Dilayani lewat WhatsApp Hotline"] },
+    umrah: { name: "Akomodasi Haji dan Umroh", lead: "Akomodasi perjalanan ibadah Haji dan Umroh bersama mitra terpercaya.", items: ["Bekerja sama dengan mitra dan penyelenggara terpercaya", "Konsultasi kebutuhan jamaah dan keluarga", "Tanyakan jadwal dan pilihan layanan yang tersedia", "Dilayani lewat WhatsApp Hotline"] },
     corporate: { name: "Corporate Trip", lead: "Perjalanan insentif, perjalanan dinas, dan kebutuhan grup.", items: ["Perjalanan dinas dan insentif perusahaan", "Kebutuhan grup dan rombongan", "Ceritakan jumlah peserta dan tujuan perjalanan", "Dilayani lewat WhatsApp Hotline"] }
   };
   const tabs = $("#svcTabs"), body = $(".svc-detail-body");
@@ -85,8 +85,8 @@
 
   /* 5. Penjelajah destinasi */
   const DEST = [
-    { n: "Makkah", t: "Kota suci penuh kekhusyukan yang menjadi pusat ibadah umat Muslim dengan kemegahan Masjidil Haram dan Ka'bah. Perjalanan spiritual yang menenangkan hati sekaligus menghadirkan pengalaman batin yang mendalam.", tags: ["Umrah & Haji", "Hotel", "Tiket"], svc: "umrah", c: ["#2c2312", "#0b0a08"] },
-    { n: "Madinah", t: "Kota penuh kedamaian dengan suasana ramah dan sejarah Islam yang kental di sekitar Masjid Nabawi. Destinasi yang menghadirkan ketenangan, kehangatan, serta kekhusyukan beribadah di setiap langkah.", tags: ["Umrah & Haji", "Hotel"], svc: "umrah", c: ["#13281e", "#08100c"] },
+    { n: "Makkah", t: "Kota suci penuh kekhusyukan yang menjadi pusat ibadah umat Muslim dengan kemegahan Masjidil Haram dan Ka'bah. Perjalanan spiritual yang menenangkan hati sekaligus menghadirkan pengalaman batin yang mendalam.", tags: ["Akomodasi Haji dan Umroh", "Hotel", "Tiket"], svc: "umrah", c: ["#2c2312", "#0b0a08"] },
+    { n: "Madinah", t: "Kota penuh kedamaian dengan suasana ramah dan sejarah Islam yang kental di sekitar Masjid Nabawi. Destinasi yang menghadirkan ketenangan, kehangatan, serta kekhusyukan beribadah di setiap langkah.", tags: ["Akomodasi Haji dan Umroh", "Hotel"], svc: "umrah", c: ["#13281e", "#08100c"] },
     { n: "Jeddah", t: "Gerbang utama menuju Tanah Suci yang memadukan pesona pesisir Laut Merah dengan nuansa kota modern. Menawarkan perpaduan kenyamanan akomodasi, wisata kota, dan akses mudah menuju destinasi utama.", tags: ["Tiket", "Hotel"], svc: "tiket", c: ["#162634", "#080d12"] },
     { n: "Bali", t: "Nikmati pesona eksotis Pulau Dewata dengan panorama matahari terbenam yang memukau, ketenangan Ubud yang asri, serta keramahan tradisi lokal. Perjalanan menyegarkan untuk melepas penat bersama keluarga maupun orang terkasih.", tags: ["Hotel", "Tiket", "Corporate Trip"], svc: "hotel", c: ["#2d1f14", "#0e0907"] },
     { n: "Singapura", t: "Destinasi modern yang rapi, aman, dan mudah dijangkau dengan ikon arsitektur futuristik, taman kota hijau, serta ragam kuliner lintas budaya. Cocok untuk liburan singkat, wisata keluarga, maupun perjalanan bisnis.", tags: ["Tiket", "Hotel", "Corporate Trip"], svc: "tiket", c: ["#251b2f", "#0b080e"] },
@@ -178,7 +178,7 @@
   });
 
   /* 8. Lightbox: tanya layanan serupa */
-  const CAT2SVC = { "Tiket Pesawat": "tiket", "Hotel": "hotel", "Umrah & Haji": "umrah", "Corporate Trip": "corporate" };
+  const CAT2SVC = { "Tiket Pesawat": "tiket", "Hotel": "hotel", "Umrah & Haji": "umrah", "Akomodasi Haji dan Umroh": "umrah", "Corporate Trip": "corporate" };
   const ask = $("#lbAsk");
   if (ask) ask.addEventListener("click", () => {
     const svc = CAT2SVC[$("#lbCat").textContent] || "tiket";
